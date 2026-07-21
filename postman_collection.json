@@ -1,0 +1,102 @@
+{
+  "info": {
+    "name": "Temperature Converter API",
+    "description": "Test collection for the Spring Boot + MongoDB Temperature Converter assignment",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "apiKey", "value": "SUPER-SECRET-DEV-KEY-123" }
+  ],
+  "item": [
+    {
+      "name": "Convert - Valid Key (200 expected)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "X-API-KEY", "value": "{{apiKey}}" }],
+        "url": {
+          "raw": "{{baseUrl}}/api/temperatures/convert?value=25&unit=Celsius",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "temperatures", "convert"],
+          "query": [
+            { "key": "value", "value": "25" },
+            { "key": "unit", "value": "Celsius" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Convert - Missing Key (401 expected)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/temperatures/convert?value=25&unit=Celsius",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "temperatures", "convert"],
+          "query": [
+            { "key": "value", "value": "25" },
+            { "key": "unit", "value": "Celsius" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Convert - Invalid/Expired Key (401 expected)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "X-API-KEY", "value": "EXPIRED-HACKER-KEY-999" }],
+        "url": {
+          "raw": "{{baseUrl}}/api/temperatures/convert?value=25&unit=Celsius",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "temperatures", "convert"],
+          "query": [
+            { "key": "value", "value": "25" },
+            { "key": "unit", "value": "Celsius" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Safety Check - Hot (F)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/temperatures/safety-check?value=102&unit=F",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "temperatures", "safety-check"],
+          "query": [
+            { "key": "value", "value": "102" },
+            { "key": "unit", "value": "F" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "History - All Logs (requires key)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "X-API-KEY", "value": "{{apiKey}}" }],
+        "url": {
+          "raw": "{{baseUrl}}/api/temperatures/history",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "temperatures", "history"]
+        }
+      }
+    },
+    {
+      "name": "History - Filter by Unit",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/temperatures/history/filter?unit=celsius",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "temperatures", "history", "filter"],
+          "query": [{ "key": "unit", "value": "celsius" }]
+        }
+      }
+    }
+  ]
+}

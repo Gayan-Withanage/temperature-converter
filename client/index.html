@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Temperature Converter Client</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #4F4F70;
+        display: flex;
+        justify-content: center;
+        padding-top: 50px;
+    }
+    .container {
+        background: white;
+        padding: 30px;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        width: 380px;
+    }
+    h1 {
+        text-align: center;
+        color: #333;
+        margin-bottom: 20px;
+        font-size: 22px;
+    }
+    .form-group {
+        margin-bottom: 15px;
+    }
+    label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+        color: #4F4F70;
+    }
+    input, select, button {
+        width: 100%;
+        padding: 10px;
+        margin-top: 4px;
+        box-sizing: border-box;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+    }
+    button {
+        background-color: #8F87FF;
+        color: white;
+        border: none;
+        font-weight: bold;
+        cursor: pointer;
+        margin-top: 8px;
+    }
+    button:hover {
+        background-color: #6d64e8;
+    }
+    button.secondary {
+        background-color: #666;
+    }
+    button.secondary:hover {
+        background-color: #444;
+    }
+    .output-box {
+        margin-top: 20px;
+        padding: 15px;
+        background-color: #e9e2ff;
+        border-radius: 4px;
+        font-family: monospace;
+        white-space: pre-wrap;
+        min-height: 40px;
+        color: #333;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Temperature Converter</h1>
+
+    <div class="form-group">
+        <label for="tempValue">Temperature Value:</label>
+        <input type="number" id="tempValue" placeholder="e.g. 100" required>
+    </div>
+
+    <div class="form-group">
+        <label for="tempUnit">Unit:</label>
+        <select id="tempUnit">
+            <option value="C">Celsius (C)</option>
+            <option value="F">Fahrenheit (F)</option>
+        </select>
+    </div>
+
+    <button onclick="convertTemperature()">Convert &amp; Save</button>
+    <button class="secondary" onclick="checkSafety()">Check Safety</button>
+    <button class="secondary" onclick="loadHistory()">View History</button>
+
+    <div class="output-box" id="outputArea">Result will appear here...</div>
+</div>
+
+<script>
+    // Talk to the local Node.js client, which proxies to Spring Boot
+    const API_BASE = '/api';
+
+    function getInputs() {
+        const value = document.getElementById('tempValue').value;
+        const unit = document.getElementById('tempUnit').value;
+        return { value, unit };
+    }
+
+    async function convertTemperature() {
+        const { value, unit } = getInputs();
+        const outputArea = document.getElementById('outputArea');
+        if (!value) {
+            outputArea.textContent = 'Error: Please enter a numeric temperature value.';
+            return;
+        }
+        outputArea.textContent = 'Converting...';
+        try {
+            const response = await fetch(`${API_BASE}/convert?value=${value}&unit=${unit}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || 'Request failed');
+            outputArea.textContent =
+                `Conversion Successful!\n` +
+                `ID: ${data.id}\n` +
+                `Input: ${data.inputTemperature} ${data.inputUnit}\n` +
+                `Result: ${data.outputTemperature} ${data.outputUnit}\n` +
+                `Timestamp: ${data.timestamp}`;
+        } catch (error) {
+            outputArea.textContent = `Error: ${error.message}`;
+        }
+    }
+
+    async function checkSafety() {
+        const { value, unit } = getInputs();
+        const outputArea = document.getElementById('outputArea');
+        outputArea.textContent = 'Checking...';
+        try {
+            const response = await fetch(`${API_BASE}/safety-check?value=${value}&unit=${unit}`);
+            const text = await response.text();
+            outputArea.textContent = text;
+        } catch (error) {
+            outputArea.textContent = `Error: ${error.message}`;
+        }
+    }
+
+    async function loadHistory() {
+        const outputArea = document.getElementById('outputArea');
+        outputArea.textContent = 'Loading history...';
+        try {
+            const response = await fetch(`${API_BASE}/history`);
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || 'Request failed');
+            outputArea.textContent = JSON.stringify(data, null, 2);
+        } catch (error) {
+            outputArea.textContent = `Error: ${error.message}`;
+        }
+    }
+</script>
+
+</body>
+</html>

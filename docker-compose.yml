@@ -1,0 +1,35 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: tempconverter-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  backend:
+    build: ./backend
+    container_name: tempconverter-backend
+    restart: unless-stopped
+    depends_on:
+      - mongodb
+    environment:
+      MONGODB_URI: mongodb://mongodb:27017/tempconverterdb
+    ports:
+      - "8080:8080"
+
+  client:
+    build: ./client
+    container_name: tempconverter-client
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      BACKEND_URL: http://backend:8080
+      API_KEY: SUPER-SECRET-DEV-KEY-123
+    ports:
+      - "3000:3000"
+
+volumes:
+  mongo_data:
